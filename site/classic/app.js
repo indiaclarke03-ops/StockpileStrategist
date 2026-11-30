@@ -84,11 +84,11 @@
         ${refs.length ? `<div class="faint">${refs.map((r) => `<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.actor)}, ${esc(r.date)}</a>`).join(" · ")}</div>` : ""}</div>
       <div class="verdict ${verdict[0]}">${verdict[1]}</div>
       <h3 class="sub">What each option would have led to, through 2026</h3>
-      <table class="data cmp"><thead><tr><th>Option</th><th>Output lost</th><th>Money spent</th><th>Total cost</th></tr></thead><tbody>
+      <div class="tscroll"><table class="data cmp"><thead><tr><th>Option</th><th>Output lost</th><th>Money spent</th><th>Total cost</th></tr></thead><tbody>
         ${rows.map((r) => `<tr class="${r.you ? "you" : ""}"><td><b>${esc(r.o.label)}</b><div class="tags">${r.you ? `<span class="tag you">You</span>` : ""}${r.isReal ? `<span class="tag real">Real US</span>` : ""}${r.isBest ? `<span class="tag best">Best</span>` : ""}</div></td>
           <td>${Math.round(r.lost)} days<div class="faint">${c.minerals.map((k) => MINERALS[k].symbol).join("/")}</div></td><td>${fmt$(r.spent)}</td>
           <td><div class="cbar"><i style="width:${(r.cost / maxCost) * 100}%;background:${r.isBest ? COL.best : r.you ? COL.you : "rgba(148,163,184,.5)"}"></i></div>${fmt$(r.cost)}</td></tr>`).join("")}
-      </tbody></table>
+      </tbody></table></div>
       <p class="faint">Each row starts from your position just before this choice and runs to the end of 2026. Money spent includes topping up stock targets you set in earlier cases. Total cost = money spent + the estimated value of factory output lost across all six minerals. <button class="linkbtn" id="how">How is this worked out?</button> · <a href="../methods.html" target="_blank" rel="noopener">Methods &amp; sources</a></p>
       <label class="scale">How much is a lost factory day worth? <b id="scale-v">×${Paths.opt.scale.toFixed(2)}</b> <input type="range" id="scale" min="0.5" max="3" step="0.25" value="${Paths.opt.scale}"> <span class="faint">Higher means stockpiles pay off more</span></label>
       ${cmp.best.o.tag === "trap-deal" ? `<div class="banner warn">The cheap deal came out best only because ${c.minerals.includes("cobalt") ? "China never restricted cobalt" : "its China tie never bit"} in 2023–26. It is still exposed if China acts.</div>` : ""}
@@ -196,16 +196,16 @@
         <p class="faint">Total cost = money spent + estimated value of lost output. 2027 = average over 1,000 simulated futures after China's pause ends, starting from each path's final stockpile. <a href="../methods.html" target="_blank" rel="noopener">Methods &amp; sources</a></p>
       </div>
       <div class="panel section"><h2>Case by case</h2>
-        <table class="data cases"><thead><tr><th>Case</th><th>You</th><th>Real US</th><th>Best in hindsight</th></tr></thead><tbody>
-        ${history.map((h, i) => { const b = h.c.options.find((o) => o.id === best.choices[i].option); return `<tr><td><b>${esc(h.c.when)}</b><div class="faint">${esc(h.c.title)}</div></td><td class="${h.you === b ? "ok" : ""}">${esc(h.you.label)}${h.you === b ? " ✓" : ""}</td><td>${esc(h.real.label)}</td><td>${esc(b ? b.label : "")}</td></tr>`; }).join("")}</tbody></table></div>
+        <div class="tscroll"><table class="data cases"><thead><tr><th>Case</th><th>You</th><th>Real US</th><th>Best in hindsight</th></tr></thead><tbody>
+        ${history.map((h, i) => { const b = h.c.options.find((o) => o.id === best.choices[i].option); return `<tr><td><b>${esc(h.c.when)}</b><div class="faint">${esc(h.c.title)}</div></td><td class="${h.you === b ? "ok" : ""}">${esc(h.you.label)}${h.you === b ? " ✓" : ""}</td><td>${esc(h.real.label)}</td><td>${esc(b ? b.label : "")}</td></tr>`; }).join("")}</tbody></table></div></div>
       <div class="panel section"><h2>The playbook: what worked</h2>
         <ol class="playbook">${tags.map((t) => `<li>${esc(LESSONS[t])}</li>`).join("")}</ol>
         ${disagree.length ? `<h3 class="sub">Where hindsight and the real US differed</h3><ul class="facts">${disagree.slice(0, 6).map((x) => `<li><b>${esc(x.h.c.when)}</b>: the US chose "${esc(x.h.real.label)}"; hindsight says "${esc(x.b.label)}".</li>`).join("")}</ul>` : ""}
         <p class="faint">"Best in hindsight" picks, at each case, the option with the lowest total cost given the choices before it, knowing how 2023–26 actually unfolded. It's a benchmark to learn from, not a forecast.</p></div>
       <div class="panel section"><h2>The best way forward: 2027</h2>
         <p class="muted" style="margin-top:0">Hindsight rewards what worked in 2023–26; the future may differ. Here each path's final stockpile is tested against 1,000 possible futures after 10 January 2027 (pause extended, restrictions return, or a new deal, weighted by this week's headlines).</p>
-        <table class="data"><thead><tr><th>Mineral</th>${paths.map(([k, p]) => `<th style="color:${COL[k]}">${esc(p.name)}</th>`).join("")}<th>To be safe, hold</th></tr></thead><tbody>
-        ${KEYS.map((k) => `<tr><td>${MINERALS[k].name}</td>${paths.map(([pk]) => `<td>${pct(1 - fut[pk].minerals[k].pBelow60)}</td>`).join("")}<td><b>${rec[k] == null ? "—" : `${rec[k]} days`}</b>${gap(k) ? ` <span class="faint">(+${gap(k)})</span>` : rec[k] != null ? " ✓" : ""}</td></tr>`).join("")}</tbody></table>
+        <div class="tscroll"><table class="data"><thead><tr><th>Mineral</th>${paths.map(([k, p]) => `<th style="color:${COL[k]}">${esc(p.name)}</th>`).join("")}<th>To be safe, hold</th></tr></thead><tbody>
+        ${KEYS.map((k) => `<tr><td>${MINERALS[k].name}</td>${paths.map(([pk]) => `<td>${pct(1 - fut[pk].minerals[k].pBelow60)}</td>`).join("")}<td><b>${rec[k] == null ? "—" : `${rec[k]} days`}</b>${gap(k) ? ` <span class="faint">(+${gap(k)})</span>` : rec[k] != null ? " ✓" : ""}</td></tr>`).join("")}</tbody></table></div>
         <p class="faint">Percentages = share of simulated futures in which that stockpile stays above 60 days all year. "To be safe" = days to hold so it stays above 60 days in 9 of 10 futures (≈${fmt$(recCost)} to reach from your position at today's prices).</p></div>
       <div class="end-actions"><button class="primary" id="again">Play the cases again</button><button class="ghost" id="print">Print this review</button><a class="ghost" href="../methods.html">Methods &amp; sources</a><a class="ghost" href="../v4/">Story mode</a></div>`;
     $("again").onclick = () => reset(false); $("print").onclick = () => window.print();

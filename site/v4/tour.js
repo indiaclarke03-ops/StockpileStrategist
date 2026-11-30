@@ -40,7 +40,8 @@
   function why(html, kind = "") {
     const el = document.getElementById("whyline"); if (!el) return;
     el.className = `whyline ${kind}`; el.innerHTML = html; el.classList.remove("hidden");
-    clearTimeout(whyTimer); whyTimer = setTimeout(() => el.classList.add("fade"), 9000);
+    el.classList.remove("fade"); el.onclick = () => el.classList.add("fade");
+    clearTimeout(whyTimer); whyTimer = setTimeout(() => el.classList.add("fade"), innerWidth < 760 ? 5000 : 9000);
   }
 
   root.Tour = { tips, replay, why, clearWhy: () => { const el = document.getElementById("whyline"); if (el) el.classList.add("hidden"); } };

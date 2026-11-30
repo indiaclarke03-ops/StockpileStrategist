@@ -116,7 +116,7 @@
     Tour.clearWhy();
     st.enter();
     setTimeout(() => Tour.tips(TIPS[st.id] || []), $("live").classList.contains("globe") ? (reduced() ? 900 : 4300) : 700);
-    hud(); nav();
+    hud(); nav(); syncHud(); if (st.live) setTimeout(centreGraph, 50);
     window.scrollTo(0, 0);
     const card = document.querySelector(".step.on .card");
     if (card) { fx(() => gsap.from(card, { opacity: 0, y: 10, duration: 0.35, clearProps: "all" }), 450); const h = card.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } }
@@ -283,7 +283,7 @@
       nav();
     };
     $("s-quiz").innerHTML = `<div class="step-k">Step 4 · Quiz</div><h2>A shortage hits. Which 2 suppliers would cause most of it?</h2>
-      <p class="lead"><b>Tap two circles</b> on the map.</p><div class="kpis" id="quizPicked"></div>`;
+      <p class="lead"><b>Tap two circles</b> on the supply-chain map${innerWidth < 760 ? " below" : ""}.</p><div class="kpis" id="quizPicked"></div>`;
     G.onTap = (i) => { if (i >= G.model.nodes.length) return; G.guess = G.net.toggleSelect(i, 2); render(); if (G.guess.includes(i)) Tour.why(`<span class="wk">Picked</span><b>${esc(shortName(G.model.nodes[i].label))}</b>: ${pct(G.model.nodes[i].share)} of supply${G.model.nodes[i].chinaLinked ? ", China-linked" : ""}.`); };
     render();
   }
@@ -508,6 +508,12 @@
     if (b && !b.disabled) { e.preventDefault(); b.click(); }
   });
 
+  // Keep content clear of the header whatever height it wraps to (phones wrap it to 2–3 rows).
+  const syncHud = () => { const h = $("hud"); if (h && !h.classList.contains("hidden")) document.documentElement.style.setProperty("--hud-h", `${h.offsetHeight}px`); };
+  if (window.ResizeObserver) new ResizeObserver(syncHud).observe($("hud")); addEventListener("resize", syncHud);
+  // On phones the supply chain scrolls sideways: start it centred on the factory.
+  const centreGraph = () => { const g = $("liveGraph"); if (g && g.scrollWidth > g.clientWidth) g.scrollLeft = (g.scrollWidth - g.clientWidth) / 2; };
+  window.UI.centreGraph = centreGraph;
   window.ACTS = { go, STEPS, idx, effSigma, dist, dNow, isLinked, budgetLeft, stockCost, ensureNet, liveStatus, legend };
 
   // Deep link: #step=answer&m=antimony

@@ -21,7 +21,13 @@
     header nav { display: flex; gap: 8px; flex-wrap: wrap; } header nav a { color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; }
     .wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
     .toc { position: sticky; top: 76px; align-self: start; font-size: 13.5px; } .toc a { display: block; color: var(--ink-2); text-decoration: none; padding: 4px 0; } .toc a:hover { color: var(--ink); }
-    @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } .toc { position: static; } }
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: minmax(0, 1fr); padding: 18px 14px 60px; gap: 12px; }
+      .toc { position: static; display: flex; flex-wrap: wrap; gap: 4px 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+      header { padding: 10px 14px; } main { min-width: 0; }
+      table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      code { overflow-wrap: anywhere; }
+    }
     h1 { font: 700 clamp(28px, 3.6vw, 42px)/1.1 var(--display); margin: 0 0 10px; }
     h2 { font: 700 22px var(--display); margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
     h3 { font: 600 15px var(--sans); margin: 20px 0 6px; }

@@ -296,3 +296,30 @@ table.cases td.ok { color: var(--ok); font-weight: 600; } .playbook { line-heigh
 .ghost-plant.off { display: none; } .ghost-plant rect { fill: rgba(30,41,59,.7); stroke: rgba(148,163,184,.45); stroke-dasharray: 5 4; }
 .n-plant.rationing rect, .n-plant.strained rect { stroke: var(--warn); fill: rgba(244,178,74,.14); } .n-plant.rationing .lamp, .n-plant.rationing .plant-status { fill: var(--warn); }
 #chainGraph .n-node text { font-size: 18px; } #chainGraph .n-t2 text { font-size: 16px; }
+
+/* ---- Phone fixes ---- */
+.tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 760px) {
+  .topbar { position: static; padding: 10px 12px; gap: 8px 12px; }
+  .brand .sub { display: none; }
+  .cb-progress { order: 3; flex-basis: 100%; max-width: none; }
+  .stats { order: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .stat .k { font-size: 9px; } .stat .v { font-size: 13px; } .stat .s { display: none; }
+  .top-actions { order: 2; margin-left: auto; gap: 6px; }
+  .top-actions .ghost { padding: 6px 10px; min-height: 36px; font-size: 12.5px; }
+  .top-actions a.ghost[href*="methods"] { font-size: 0; } .top-actions a.ghost[href*="methods"]::after { content: "Methods"; font-size: 12.5px; }
+  .cb-layout { padding: 12px 12px 90px; gap: 12px; }
+  .cb-case { padding: 16px 14px; }
+  .opts { grid-template-columns: 1fr; }
+  .opt { min-height: 52px; }
+  .scale { flex-direction: column; align-items: stretch; } .scale input { width: 100%; }
+  table.data { font-size: 12px; } table.data th, table.data td { padding: 6px 6px; }
+  .cbar { min-width: 60px; }
+  .paths4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pcard .v { font-size: 20px; } .pcard .row { font-size: 12px; }
+  .srow { grid-template-columns: 82px 1fr 34px 50px; }
+  #chainGraph { overflow-x: auto; } #chainGraph svg { min-width: 640px; }
+  .whyline { left: 10px; right: 10px; transform: none; max-width: none; bottom: 10px; background: #121a29; font-size: 13px; }
+  .whyline.fade { opacity: 0; pointer-events: none; }
+  .end { padding: 12px; }
+}
+.cb-layout > *, .cb-side, .cb-side > .panel, #chainGraph { min-width: 0; max-width: 100%; }

@@ -1,5 +1,8 @@
 /* Stockpile Strategist v4 — shareable PNG report card (canvas → PNG). */
 (function (root) {
+  // Load the card's fonts up front: drawing must happen straight after the tap, because phones
+  // only allow the share sheet in direct response to a user gesture.
+  if (document.fonts && document.fonts.load) ["700 44px 'Space Grotesk'", "800 150px 'Space Grotesk'", "600 18px 'JetBrains Mono'", "500 22px Inter"].forEach((f) => document.fonts.load(f).catch(() => {}));
   function card(G) {
     const r = G.report, m = G.mission;
     const W = 1200, H = 630, c = document.createElement("canvas");
@@ -13,23 +16,36 @@
     x.fillStyle = "#AEB6C4"; x.font = "600 22px JetBrains Mono, monospace"; x.fillText(String(m.num), 86, 104);
     x.fillStyle = "#EEF1F6"; x.font = "700 86px Space Grotesk, Inter, sans-serif"; x.textAlign = "center"; x.fillText(m.sym, 155, 186); x.textAlign = "left";
     x.fillStyle = "#7D8698"; x.font = "500 16px JetBrains Mono, monospace"; x.fillText(m.mass, 126, 226);
-    x.fillStyle = "#E08A52"; x.font = "600 18px JetBrains Mono, monospace"; x.fillText("STOCKPILE STRATEGIST · FIND THE FAULT LINES", 280, 96);
-    x.fillStyle = "#EEF1F6"; x.font = "700 44px Space Grotesk, Inter, sans-serif"; x.fillText(`Protecting: ${m.mustNot}`, 280, 150);
-    x.fillStyle = "#AEB6C4"; x.font = "500 22px Inter, sans-serif"; x.fillText(`${m.name} · factory stops at a ${Math.round(G.threshold * 100)}% shortage · 10 Jan 2027 deadline`, 280, 190);
-    x.fillStyle = "#E08A52"; x.font = "800 190px Space Grotesk, Inter, sans-serif"; x.fillText(r.grade, 920, 250);
+    // Text that always fits: shrink to the space, then shorten with "…" only as a last resort.
+    const fit = (text, X, Y, maxW, size, min, style, family) => {
+      let sz = size; x.font = `${style} ${sz}px ${family}`;
+      while (x.measureText(text).width > maxW && sz > min) { sz -= 1; x.font = `${style} ${sz}px ${family}`; }
+      let t = text; while (x.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2).trimEnd() + "…";
+      x.fillText(t === text ? text : t, X, Y);
+    };
+    const DISP = "Space Grotesk, Inter, sans-serif", MONO = "JetBrains Mono, monospace", SANS = "Inter, sans-serif";
+    x.fillStyle = "#E08A52"; fit("STOCKPILE STRATEGIST · FIND THE FAULT LINES", 280, 96, 850, 18, 13, "600", MONO);
+    x.fillStyle = "#EEF1F6"; fit(`Protecting: ${m.mustNot}`, 280, 150, 850, 44, 26, "700", DISP);
+    x.fillStyle = "#AEB6C4"; fit(`${m.name} · factory stops at a ${Math.round(G.threshold * 100)}% shortage · 10 Jan 2027 deadline`, 280, 190, 850, 22, 15, "500", SANS);
+    // Grade in its own framed block, beside the results (never under the title).
+    x.strokeStyle = "rgba(224,138,82,.55)"; x.lineWidth = 3; roundRect(x, 900, 286, 230, 250, 18); x.stroke();
+    x.fillStyle = "rgba(224,138,82,.08)"; roundRect(x, 900, 286, 230, 250, 18); x.fill();
+    x.fillStyle = "#7D8698"; x.font = `600 16px ${MONO}`; x.textAlign = "center"; x.fillText("GRADE", 1015, 322);
+    x.fillStyle = "#E08A52"; x.font = `800 150px ${DISP}`; x.fillText(r.grade, 1015, 470);
+    x.fillStyle = "#AEB6C4"; x.font = `500 18px ${SANS}`; x.fillText(`${Math.round(r.score)} / 100`, 1015, 512); x.textAlign = "left";
     const rows = [
       ["Weak spots found", `${r.guessHits} of 2`],
       ["Safety margin", `${G.dStart.toFixed(1)}× → ${r.dFinal.toFixed(1)}× (${Plain.zone(r.dFinal).label})`],
-      ["2023–26: factory stopped", `${Math.round(r.yours)} days (no plan: ${Math.round(r.ghost)})`],
+      ["2023–26: output lost", `${Math.round(r.yours)} days (no plan: ${Math.round(r.ghost)})`],
       ["2027: futures survived", `${r.survived} of 1,000`],
     ];
     rows.forEach(([k, v], i) => {
       const yy = 330 + i * 62;
-      x.fillStyle = "#7D8698"; x.font = "600 18px JetBrains Mono, monospace"; x.fillText(k.toUpperCase(), 70, yy);
-      x.fillStyle = "#EEF1F6"; x.font = "700 30px Space Grotesk, Inter, sans-serif"; x.fillText(v, 470, yy + 2);
+      x.fillStyle = "#7D8698"; fit(k.toUpperCase(), 70, yy, 370, 18, 12, "600", MONO);
+      x.fillStyle = "#EEF1F6"; fit(v, 460, yy + 2, 410, 30, 18, "700", DISP);
     });
     x.fillStyle = "#7D8698"; x.font = "500 16px Inter, sans-serif";
-    x.fillText("Real data: Tavily · Tradeverifyd · Sayari. Reverse-stress logic adapted from the Ethical Tech CoLab Resilience Atlas.", 70, 590);
+    fit("Real data: Tavily · Tradeverifyd · Sayari · UN Comtrade. Reverse-stress logic adapted from the Ethical Tech CoLab Resilience Atlas.", 70, 590, 1060, 16, 11, "500", SANS);
     c.toBlob(async (blob) => {
       const file = new File([blob], `stockpile-${m.id}-${r.grade}.png`, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Stockpile Strategist" }); return; } catch (e) { /* fall through to download */ } }

@@ -43,12 +43,14 @@
     const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const c = cv.getContext("2d"); c.scale(dpr, dpr);
-    const L = 48, R = 96, T = 22, B = 30, n = FORWARD.quarters.length;
+    const n = FORWARD.quarters.length, L = W < 520 ? 34 : 48, R = W < 520 ? 70 : 96, T = 22, B = 30;
     const max = Math.max(60, ...res.paths.map((p) => Math.max(...p.doc))) * 1.08;
     const x = (i) => L + (i / n) * (W - L - R), y = (v) => T + (1 - v / max) * (H - T - B);
     c.clearRect(0, 0, W, H);
     c.font = "11px JetBrains Mono, monospace"; c.fillStyle = "#7D8698"; c.strokeStyle = "rgba(148,163,184,.16)";
-    ["Today", "Jan–Mar 27", "Apr–Jun", "Jul–Sep", "Oct–Dec"].forEach((lab, i) => c.fillText(lab, x(i) - 18, H - 10));
+    const narrow = W < 520;
+    (narrow ? ["Now", "Q1 27", "Q2", "Q3", "Q4"] : ["Today", "Jan–Mar 27", "Apr–Jun", "Jul–Sep", "Oct–Dec"]).forEach((lab, i) => { c.textAlign = i === 0 ? "left" : i === n ? "right" : "center"; c.fillText(lab, x(i), H - 10); });
+    c.textAlign = "left";
     const stepT = max > 150 ? 60 : 30; for (let v = 0; v <= max; v += stepT) { c.beginPath(); c.moveTo(L, y(v)); c.lineTo(W - R, y(v)); c.stroke(); c.fillText(String(v), 10, y(v) + 4); }
     c.fillText("days of supply in your stockpile", L, 12);
     const paths = res.paths, batch = root.UI.reduced() || opts.instant ? paths.length : 50;
@@ -68,7 +70,7 @@
         const q = (arr, pp) => { const a = arr.slice().sort((u, v) => u - v); return a[Math.floor(pp * (a.length - 1))]; };
         const med = Array.from({ length: n + 1 }, (_, t) => q(paths.map((p) => p.doc[t]), 0.5));
         c.strokeStyle = "#EEF1F6"; c.lineWidth = 2.4; c.beginPath(); med.forEach((v, t) => (t ? c.lineTo(x(t), y(v)) : c.moveTo(x(t), y(v)))); c.stroke(); c.lineWidth = 1;
-        c.fillStyle = "#EEF1F6"; c.font = "600 11px Inter, sans-serif"; c.fillText("typical future", x(n) + 6, y(med[n]) + 4);
+        c.fillStyle = "#EEF1F6"; c.font = "600 11px Inter, sans-serif"; c.fillText(W < 520 ? "typical" : "typical future", x(n) + 6, y(med[n]) + 4);
         done && done();
       }
     };
